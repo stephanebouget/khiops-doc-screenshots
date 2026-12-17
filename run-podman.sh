@@ -5,18 +5,16 @@ script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 khiops_root=${KHIOPS_ROOT:-"$script_dir/../khiops-fork-screenshots"}
 image_name=khiops-e2e-local
 skip_build=0
-coclustering_only=0
 
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --skip-build) skip_build=1 ;;
-        --coclustering-only) coclustering_only=1 ;;
         -h|--help)
-            echo "Usage: sh run-podman.sh [--skip-build] [--coclustering-only]"
+            echo "Usage: sh run-podman.sh [--skip-build]"
             exit 0
             ;;
         *)
-            echo "Usage: sh run-podman.sh [--skip-build] [--coclustering-only]" >&2
+            echo "Usage: sh run-podman.sh [--skip-build]" >&2
             exit 2
             ;;
     esac
@@ -43,9 +41,6 @@ set --
 if [ "$skip_build" -eq 1 ]; then
     set -- "$@" --skip-build
 fi
-if [ "$coclustering_only" -eq 1 ]; then
-    set -- "$@" --coclustering-only
-fi
 
 podman build \
     --tag "$image_name" \
@@ -53,9 +48,9 @@ podman build \
     "$script_dir"
 
 podman run --rm \
-    --volume "$khiops_root:/khiops" \
+    --volume "$khiops_root:/workspace" \
     --volume "$script_dir:/screenshots" \
     --volume khiops-e2e-maven:/root/.m2 \
-    --workdir /khiops \
+    --workdir /workspace \
     "$image_name" \
     sh /screenshots/run-in-podman.sh "$@"

@@ -46,26 +46,7 @@ KHIOPS_ROOT=/path/to/khiops sh run-podman.sh
 ```
 
 `KHIOPS_ROOT` defaults to `../khiops-fork-screenshots`. The container mounts both
-projects, builds Khiops for Linux and runs the tests under Xvfb. Add `--skip-build`
-to reuse an existing Linux build or `--coclustering-only` to run only that test.
-The Linux build is written to the Khiops checkout.
-
-## GitHub Actions
-
-The workflow checks out this project and Khiops separately, builds the application,
-and uploads screenshots and logs. Linux runs on pushes, manual dispatches and
-`repository_dispatch` events; macOS runs only on manual dispatches.
-
-By default it uses `stephanebouget/khiops` at commit
-`64f779bc186a10bf4bbbf0b997e61fc9b536f2cb`, the revision from which this
-project was extracted. Manual runs accept `khiops_repository` and `khiops_ref`
-inputs. Supply both when testing another repository. The default checkout assumes
-the Khiops repository is public; private repositories require an appropriately
-scoped token configured for the checkout.
-
-To trigger Linux screenshots from another repository, send a GitHub
-`repository_dispatch` event of type `khiops-screenshots` to this repository with
-`client_payload.khiops_repository` and `client_payload.khiops_ref` set to the
-source repository and commit to test. The sender needs a token with permission
-to dispatch events to this repository. This requires configuring a sender in the
-Khiops repository; this project alone cannot trigger on another repository's push.
+projects, builds Khiops for Linux and runs the tests under Xvfb. The Khiops
+checkout is mounted at `/workspace` so CMake's cached paths stay consistent.
+Add `--skip-build` to reuse an existing Linux build. The Linux build is written
+to the Khiops checkout.
